@@ -16,6 +16,8 @@ import {
   MoreHorizontal,
   Pencil,
   Eye,
+  Send,
+  X,
 } from 'lucide-react';
 
 import Navbar from '@/components/navbar/Navbar';
@@ -288,18 +290,6 @@ export default function HomePage() {
                               <Eye size={15} />
                               Ver actividad
                             </button>
-
-                            <button
-                              onClick={() =>
-                                router.push(
-                                  `/home/edit-activity?id=${activity.id}`,
-                                )
-                              }
-                            >
-                              <Pencil size={15} />
-                              Editar actividad
-                            </button>
-
                             <button
                               onClick={() =>
                                 router.push(
@@ -310,6 +300,25 @@ export default function HomePage() {
                               <UsersRound size={15} />
                               Ver inscritos
                             </button>
+                            {activity.status === 'PENDING' && (
+                              <button>
+                                <Send size={15} />
+                                Enviar correo
+                              </button>
+                            )}
+                            {activity.status != 'CANCELLED' &&
+                              activity.status != 'FINISHED' && (
+                                <button>
+                                  <Pencil size={15} />
+                                  Editar actividad
+                                </button>
+                              )}
+                            {activity.status != 'CANCELLED' && (
+                              <button style={{ color: 'red' }}>
+                                <X size={15} />
+                                Cancelar actividad
+                              </button>
+                            )}
                           </div>
                         )}
                       </div>

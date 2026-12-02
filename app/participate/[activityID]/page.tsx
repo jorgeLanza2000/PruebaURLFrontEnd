@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, Suspense } from 'react';
 import { useParams } from 'next/navigation';
 
 import {
@@ -20,6 +20,14 @@ import { publicActivities } from '@/mocks/data/public-activities';
 import './activity.module.css';
 
 export default function ActivityPage() {
+  return (
+    <Suspense fallback={<p>Cargando actividad...</p>}>
+      <ActivityContent />
+    </Suspense>
+  );
+}
+
+function ActivityContent() {
   const { activityID } = useParams<{ activityID: string }>();
 
   const [showRegistration, setShowRegistration] = useState(false);
@@ -56,23 +64,23 @@ export default function ActivityPage() {
     return formatted.charAt(0).toUpperCase() + formatted.slice(1);
   };
 
-  const formatTime = (date: string) => {
-    return new Date(date).toLocaleTimeString('es-GT', {
-      hour: 'numeric',
-      minute: '2-digit',
-      hour12: true,
-    });
+  const formatTime = (date: string): string => {
+    const time = date.includes('T') ? date.split('T')[1] : date;
+
+    const [hours, minutes] = time.split(':').map(Number);
+
+    const period = hours >= 12 ? 'p. m.' : 'a. m.';
+    const formattedHours = hours % 12 || 12;
+    const formattedMinutes = String(minutes).padStart(2, '0');
+
+    return `${formattedHours}:${formattedMinutes} ${period}`;
   };
 
   const activityYear = new Date(activity.activityDate).getFullYear();
 
   const startTime = formatTime(activity.activityDate);
 
-  const endTime = activity.endTime
-    ? formatTime(
-        `${activity.activityDate.split('T')[0]}T${activity.endTime}:00`,
-      )
-    : null;
+  const endTime = activity.endTime ? formatTime(activity.endTime) : null;
 
   // Disponibilidad de inscripción
   const deadline = new Date(`${activity.registrationDeadline}T23:59:59`);
