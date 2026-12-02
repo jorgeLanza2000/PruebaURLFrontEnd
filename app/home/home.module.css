@@ -313,7 +313,7 @@
 /* Tabla */
 
 .tableWrapper {
-  overflow-x: auto;
+  overflow-x: visible;
   min-height: 200px;
 }
 
