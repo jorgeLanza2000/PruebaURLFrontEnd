@@ -8,12 +8,56 @@ export default function LoginPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');
   const router = useRouter();
 
-  const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
 
-    router.push('/home');
+    if (loading) return;
+
+    setError('');
+    setLoading(true);
+
+    try {
+      const response = await fetch('https://dummyjson.com/auth/login', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          username,
+          password,
+          expiresInMins: 60,
+        }),
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(
+          data.message === 'Invalid credentials'
+            ? 'Usuario o contraseña incorrectos.'
+            : data.message || 'No se pudo iniciar sesión.',
+        );
+      }
+
+      // Almacenar los tokens
+      localStorage.setItem('accessToken', data.accessToken);
+      localStorage.setItem('refreshToken', data.refreshToken);
+
+      // Navegar al HomePage
+      router.replace('/home');
+    } catch (error) {
+      setError(
+        error instanceof Error
+          ? error.message
+          : 'Ocurrió un error al iniciar sesión.',
+      );
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -53,11 +97,10 @@ export default function LoginPage() {
               </svg>
 
               <input
-                id='username'
                 type='text'
-                placeholder='Ingresa tu usuario'
+                placeholder='Usuario'
                 value={username}
-                onChange={(e) => setUsername(e.target.value)}
+                onChange={(event) => setUsername(event.target.value)}
                 autoComplete='username'
                 required
               />
@@ -74,11 +117,10 @@ export default function LoginPage() {
               </svg>
 
               <input
-                id='password'
-                type={showPassword ? 'text' : 'password'}
-                placeholder='Ingresa tu contraseña'
+                type='password'
+                placeholder='Contraseña'
                 value={password}
-                onChange={(e) => setPassword(e.target.value)}
+                onChange={(event) => setPassword(event.target.value)}
                 autoComplete='current-password'
                 required
               />
@@ -96,13 +138,18 @@ export default function LoginPage() {
             </div>
           </div>
 
+          {error && (
+            <div className='login-error' role='alert'>
+              {error}
+            </div>
+          )}
+
           <div className={'forgotPassword'}>
             <a href='/auth/forgot-password'>¿Has olvidado tu contraseña?</a>
           </div>
 
-          <button type='submit' className={'submitButton'}>
-            Entrar
-            <span>→</span>
+          <button type='submit' disabled={loading} className={'submitButton'}>
+            {loading ? 'Iniciando sesión...' : 'Entrar'}
           </button>
         </form>
 
