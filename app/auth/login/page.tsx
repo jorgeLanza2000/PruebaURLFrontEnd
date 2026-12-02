@@ -3,6 +3,7 @@
 import './login.module.css';
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
+import Cookies from 'js-cookie';
 
 export default function LoginPage() {
   const [showPassword, setShowPassword] = useState(false);
@@ -44,8 +45,12 @@ export default function LoginPage() {
       }
 
       // Almacenar los tokens
-      localStorage.setItem('accessToken', data.accessToken);
-      localStorage.setItem('refreshToken', data.refreshToken);
+      Cookies.set('accessToken', data.accessToken, {
+        expires: 1 / 24, // 1 hora
+        secure: process.env.NODE_ENV === 'production',
+        sameSite: 'lax',
+        path: '/',
+      });
 
       // Navegar al HomePage
       router.replace('/home');
